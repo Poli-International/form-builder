@@ -44,14 +44,14 @@ const formTemplates = {
             },
             {
                 id: 'doctor_authorization_section',
-                title: 'Mandatory Physician / Doctor Clearance',
+                title: 'Physician / Doctor Clearance',
                 collapsed: false,
                 fields: [
                     {
                         id: 'physician_notice',
                         type: 'header',
                         label: 'Health Condition Physician Clearance Notice',
-                        helpText: 'IMPORTANT: Clients with conditions such as cardiovascular disease, diabetes, epilepsy, bleeding disorders/hemophilia, hepatitis, compromised immune system, or active skin conditions are legally required to obtain written authorization from their physician prior to procedure.'
+                        helpText: 'IMPORTANT: Clients with conditions such as cardiovascular disease, diabetes, epilepsy, bleeding disorders/hemophilia, hepatitis, compromised immune system, or active skin conditions may need written authorization from their physician before the procedure.'
                     },
                     {
                         id: 'requires_doctor_clearance',
@@ -601,7 +601,7 @@ const formTemplates = {
                         id: 'pmu_warning',
                         type: 'header',
                         label: 'Cosmetic Tattoo Contraindications',
-                        helpText: 'Accutane (within 12 months), Retin-A/Retinol (within 14 days), chemical peels, botox/fillers (within 3 weeks), pregnancy/nursing, or active cold sores (lip blush) require prior medical consultation or procedure postponement.'
+                        helpText: 'Accutane (within 12 months), Retin-A/Retinol (within 4 weeks), chemical peels, botox/fillers (within 3 weeks), pregnancy/nursing, or active cold sores (lip blush) require prior medical consultation or procedure postponement.'
                     },
                     {
                         id: 'retinol_accutane_check',
@@ -687,6 +687,23 @@ const TemplateManager = {
             category: t.category,
             description: t.description
         }));
+    },
+
+    // The studio's own forms (made from "Blank Custom Form" or imported): every saved draft whose id
+    // is not a sample template. Listed in the template menu under their own names (Henry, 2026-10-30).
+    getSavedForms: () => {
+        const out = [];
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const m = /^poli_form_builder_autosave:(.+)$/.exec(localStorage.key(i) || '');
+                if (!m || formTemplates[m[1]] || templateAliases[m[1]]) continue;
+                try {
+                    const f = JSON.parse(localStorage.getItem(m[0])).form;
+                    if (f && Array.isArray(f.sections)) out.push({ id: m[1], name: f.name || m[1], category: f.category || 'Custom' });
+                } catch (e) { /* a damaged draft is left out */ }
+            }
+        } catch (e) { /* storage blocked */ }
+        return out.sort((a, b) => a.name.localeCompare(b.name));
     },
 
     cloneTemplate: (id) => {
